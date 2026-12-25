@@ -1,0 +1,41 @@
+# Մի քանի բառային միավորների ճանաչում (ինչպես lexer-ում)
+
+automaton Identifier {
+    alphabet "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789";
+    states begin, rest;
+    start begin;
+    final rest;
+
+    begin -> rest on "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_";
+    rest  -> rest on "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789";
+}
+
+automaton Integer {
+    alphabet "+-0123456789";
+    states begin, sign, digits;
+    start begin;
+    final digits;
+
+    begin  -> sign   on "+-";
+    begin  -> digits on "0123456789";
+    sign   -> digits on "0123456789";
+    digits -> digits on "0123456789";
+}
+
+# Իրական թիվ՝ ամբողջ և կոտորակային մասերով, օրինակ 3.14
+automaton Real {
+    alphabet "0123456789.";
+    states begin, whole, dot, fraction;
+    start begin;
+    final fraction;
+
+    begin    -> whole    on "0123456789";
+    whole    -> whole    on "0123456789";
+    whole    -> dot      on ".";
+    dot      -> fraction on "0123456789";
+    fraction -> fraction on "0123456789";
+}
+
+recognize Identifier "x", "_tmp", "count2", "2count", "a-b";
+recognize Integer "42", "-17", "+", "3.14";
+recognize Real "3.14", "10.", ".5", "0.001";
